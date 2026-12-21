@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/erMohsin-Afroz/GoLang/internal/config"
+	"github.com/erMohsin-Afroz/GoLang/internal/http/handlers/student"
 )
 
 func main() {
@@ -19,9 +20,7 @@ func main() {
 	//setup route
 	router := http.NewServeMux()
 
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("welcome to golang"))
-	})
+	router.HandleFunc("POST /api/students", student.New())
 
 	//setup server
 	server := http.Server{
