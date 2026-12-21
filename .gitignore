@@ -31,4 +31,4 @@ coverage.txt
 Thumbs.db
 
 storage
-/config
+/config/
