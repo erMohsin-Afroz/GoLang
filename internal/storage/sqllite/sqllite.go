@@ -2,8 +2,10 @@ package sqllite
 
 import (
 	"database/sql"
+	"fmt"
 
 	"github.com/erMohsin-Afroz/GoLang/internal/config"
+	"github.com/erMohsin-Afroz/GoLang/internal/types"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -50,4 +52,59 @@ func (s *Sqlite) CreateStudent(name string, age int, email string) (int64, error
 	}
 
 	return lastId, nil
+}
+
+func (s *Sqlite) GetStudentByID(id int64) (types.Student, error) {
+	stmt, err := s.Db.Prepare("SELECT id, name, age, email FROM students WHERE id = ? LIMIT 1")
+	if err != nil {
+		return types.Student{}, err
+	}
+	defer stmt.Close()
+
+	var student types.Student
+
+	err = stmt.QueryRow(id).Scan(&student.ID, &student.Name, &student.Age, &student.Email)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return types.Student{}, fmt.Errorf("no student found with id %s", fmt.Sprint(id))
+		}
+		return types.Student{}, fmt.Errorf("query error: %w", err)
+	}
+
+	return student, nil
+}
+
+func (s *Sqlite) GetStudents() ([]types.Student, error) {
+	stmt, err := s.Db.Prepare("SELECT id, name, age, email FROM students")
+	if err != nil {
+		return nil, err
+	}
+
+	defer stmt.Close()
+
+	rows, err := stmt.Query()
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	var students []types.Student
+
+	for rows.Next() {
+		var student types.Student
+
+		err := rows.Scan(&student.ID, &student.Name, &student.Age, &student.Email)
+		if err != nil {
+			return nil, err
+		}
+
+		students = append(students, student)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return students, nil
 }
