@@ -12,15 +12,25 @@ import (
 
 	"github.com/erMohsin-Afroz/GoLang/internal/config"
 	"github.com/erMohsin-Afroz/GoLang/internal/http/handlers/student"
+	"github.com/erMohsin-Afroz/GoLang/internal/storage/sqllite"
 )
 
 func main() {
 	cfg := config.MustLoad()
+	//setup database
+
+	storage, err := sqllite.New(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("database connected", slog.String("env", cfg.Env), slog.String("Version", "1.0.0"))
 
 	//setup route
 	router := http.NewServeMux()
 
-	router.HandleFunc("POST /api/students", student.New())
+	router.HandleFunc("POST /api/students", student.New(storage))
+	router.HandleFunc("GET /api/students/{id}", student.GetByID(storage))
 
 	//setup server
 	server := http.Server{
